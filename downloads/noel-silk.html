@@ -371,7 +371,7 @@ body.single .greeting{top:47.4%}
  <canvas id="night" aria-label="互动粒子圣诞树，拖动旋转，点击让星光绽放。用下方按钮切换形态。"></canvas>
  <div id="orbs"></div>
  <header>
-   <div class="brand"><svg><use href="#i-logo"/></svg>NOËL<span></span><small>2026</small></div>
+   <div class="brand"><svg><use href="#i-logo"/></svg><b>NOËL</b><span></span><small>2026</small></div>
    <div class="tools">
      <button id="hands" aria-pressed="false" title="手势互动" aria-label="手势互动"><svg><use href="#i-hand"/></svg><span>手势互动</span></button>
      <button id="music" class="circle" aria-pressed="false" aria-label="播放音乐" title="播放音乐"><svg><use href="#i-music"/></svg></button>
@@ -881,6 +881,7 @@ function createScene(canvas,settings){
     end()
     intro=opening
     returnMode=opening&&!switched?saved:0
+    if(opening&&returnMode){settings.mode=returnMode;if(typeof syncControls==='function')syncControls()}
     syncSong=!opening&&Boolean(song)&&!song.paused
     songBase=syncSong?song.currentTime:0
     entry=10
@@ -1504,6 +1505,7 @@ window.addEventListener('load',async()=>{
     await Promise.all(['plate','cabin','violet'].map(id=>document.getElementById(id)?.decode()))
     scene=createScene(canvas,settings)
     controls()
+    if(typeof window.onNoelReady==='function')window.onNoelReady(scene)
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)scene.play(true)
     canvas.addEventListener('webglcontextlost',e=>{
       e.preventDefault()

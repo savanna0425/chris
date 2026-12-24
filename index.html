@@ -322,6 +322,23 @@ body.single .greeting{top:47.4%}
  #wish{font-size:12px;line-height:1.42}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.brand{pointer-events:auto;position:relative;-webkit-tap-highlight-color:transparent}
+.brand b{font-weight:normal;transition:opacity .45s}
+.brand .cjm{display:inline-flex;align-items:center;font:italic 15px/1 Georgia,"Times New Roman",serif;letter-spacing:.08em;color:#ffd2e1;text-shadow:0 0 12px #ff699eb3,0 0 2px #fff;margin-left:0;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transform:translateX(-4px);transition:max-width .55s cubic-bezier(.22,1,.36,1),margin-left .55s cubic-bezier(.22,1,.36,1),opacity .45s,transform .55s cubic-bezier(.22,1,.36,1)}
+.brand svg{transition:transform .42s cubic-bezier(.22,1,.36,1),filter .35s,color .35s}
+.brand.tap svg{filter:drop-shadow(0 0 15px #ff92be) drop-shadow(0 0 5px #fff)}
+.brand.cjm-on svg{color:#ffd2e1;filter:drop-shadow(0 0 14px #ff699ec7) drop-shadow(0 0 4px #fff)}
+.brand.cjm-on .cjm{max-width:74px;margin-left:9px;opacity:1;transform:none}
+#recipient.cjm-text{color:#ffd2e1;font:15px/1.6 Georgia,var(--serif);letter-spacing:.26em;text-shadow:0 0 14px #ff699ea6,0 1px 6px #08021a}
+body.cjm-on .greeting .dedication{display:flex}
+@media(max-aspect-ratio:1/1){
+  .brand.cjm-on b{display:none}
+  .brand.cjm-on .cjm{margin-left:0;font-size:17px;letter-spacing:.12em}
+  #recipient.cjm-text{font-size:13px;letter-spacing:.22em}
+  body.cjm-on .greeting .dedication{margin-bottom:2px}
+}
+@media(prefers-reduced-motion:reduce){.brand .cjm,.brand svg,.brand b{transition:none!important}}
 </style>
 </head>
 <body class="boot">
@@ -368,7 +385,7 @@ body.single .greeting{top:47.4%}
  <canvas id="night" aria-label="互动粒子圣诞树，拖动旋转，点击让星光绽放。用下方按钮切换形态。"></canvas>
  <div id="orbs"></div>
  <header>
-   <div class="brand"><svg><use href="#i-logo"/></svg>NOËL<span></span><small>2026</small></div>
+   <div class="brand"><svg><use href="#i-logo"/></svg><b>NOËL</b><span></span><small>2026</small><em class="cjm" aria-hidden="true">&amp;cjm</em></div>
    <div id="designs" role="group" aria-label="树与场景">
     <button data-design="0" title="樱雪星湖"><svg><use href="#i-tree"/></svg>樱雪</button>
     <button data-design="1" title="极光冰晶"><svg><use href="#i-flake"/></svg>极光</button>
@@ -1025,6 +1042,7 @@ function createScene(canvas,settings){
     end()
     intro=opening
     returnMode=opening&&!switched?saved:0
+    if(opening&&returnMode){settings.mode=returnMode;if(typeof syncControls==='function')syncControls()}
     syncSong=!opening&&Boolean(song)&&!song.paused
     songBase=syncSong?song.currentTime:0
     entry=10
@@ -1661,6 +1679,7 @@ window.addEventListener('load',async()=>{
     await Promise.all(['plate','cabin','violet'].map(id=>document.getElementById(id)?.decode()))
     scene=createScene(canvas,settings)
     controls()
+    if(typeof window.onNoelReady==='function')window.onNoelReady(scene)
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)scene.play(true)
     canvas.addEventListener('webglcontextlost',e=>{
       e.preventDefault()
@@ -1675,6 +1694,105 @@ window.addEventListener('load',async()=>{
     document.body.classList.remove('boot')
   }
 })
+
+// Main-site only easter egg (&cjm): 5 taps on the brand mark or visit /cjm.
+// Deliberately excluded from the 5 standalone source downloads and exported gift cards.
+;(function(){
+  const brand=document.querySelector('.brand')
+  if(!brand)return
+  if(settings.gift){
+    document.body.classList.remove('cjm-on')
+    brand.classList.remove('cjm-on','tap')
+    brand.querySelector('.cjm')?.remove()
+    $('#recipient')?.classList.remove('cjm-text')
+    return
+  }
+  const starIcon=brand.querySelector('svg')
+  const params=new URLSearchParams(location.search)
+  const fromLink=params.has('cjm')||/\/cjm\/?$/i.test(location.pathname)
+  const origDisplay=displayText
+  let active=false, taps=0, tapTimer=null, spinDeg=0, saved=null
+  function pulseStar(){
+    if(!starIcon)return
+    spinDeg+=72
+    starIcon.style.transform=`rotate(${spinDeg}deg) scale(1.12)`
+    brand.classList.add('tap')
+    clearTimeout(starIcon._t)
+    starIcon._t=setTimeout(()=>{
+      brand.classList.remove('tap')
+      starIcon.style.transform=active?'scale(1.06)':''
+    },260)
+  }
+  function paintRecipient(on){
+    const rec=$('#recipient')
+    if(!rec)return
+    if(on){
+      rec.textContent='FOR &CJM'
+      rec.classList.add('cjm-text','custom')
+    }else{
+      rec.classList.remove('cjm-text')
+      origDisplay()
+    }
+  }
+  function activate(scene,instant){
+    if(active)return
+    saved={theme:settings.theme,mode:settings.mode}
+    active=true
+    brand.classList.add('cjm-on')
+    document.body.classList.add('cjm-on')
+    if(instant){
+      settings.theme=0
+      settings.mode=1
+      syncControls()
+      paintRecipient(true)
+      return
+    }
+    paintRecipient(true)
+    if(scene){
+      scene.recolor(0)
+      scene.change(1)
+    }
+  }
+  function restore(scene){
+    if(!active)return
+    active=false
+    brand.classList.remove('cjm-on')
+    document.body.classList.remove('cjm-on')
+    if(starIcon)starIcon.style.transform=''
+    paintRecipient(false)
+    if(saved&&scene){
+      scene.recolor(saved.theme)
+      scene.change(saved.mode)
+    }
+    saved=null
+    if(params.has('cjm')){
+      params.delete('cjm')
+      const qs=params.toString()
+      history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash)
+    }
+  }
+  window.onNoelReady=(scene)=>{
+    if(active)paintRecipient(true)
+    window.displayText=()=>{
+      origDisplay()
+      if(active)paintRecipient(true)
+    }
+    brand.addEventListener('click',()=>{
+      if(active){restore(scene);return}
+      pulseStar()
+      taps++
+      clearTimeout(tapTimer)
+      if(taps>=5){
+        taps=0
+        activate(scene,false)
+        return
+      }
+      tapTimer=setTimeout(()=>{taps=0},2200)
+    })
+  }
+  // Activate before WebGL initializes so /cjm opens directly on pink heart + &cjm.
+  if(fromLink)activate(null,true)
+})()
 
 </script>
 <!-- Great Vibes font license
