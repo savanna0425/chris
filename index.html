@@ -339,6 +339,39 @@ body.cjm-on .greeting .dedication{display:flex}
   body.cjm-on .greeting .dedication{margin-bottom:2px}
 }
 @media(prefers-reduced-motion:reduce){.brand .cjm,.brand svg,.brand b{transition:none!important}}
+
+#glassLink{pointer-events:auto;text-decoration:none;letter-spacing:.08em;color:var(--accent);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;height:36px;flex:none;padding:0 3px;text-shadow:0 1px 6px #090611}
+#glassLink svg{width:17px;height:17px}
+#glassLink:hover{color:white;text-shadow:0 0 13px var(--accent)}
+#glassLink:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+@media(orientation:landscape) and (max-width:1390px){
+ #designs{gap:10px;left:41%}
+ #designs svg{display:none}
+}
+@media(orientation:landscape) and (max-width:1020px){
+ #designs{gap:7px;left:39%}
+ .brand span,.brand small{display:none}
+}
+@media(orientation:landscape) and (max-width:860px){
+ #designs{gap:4px;left:40%}
+ #glassLink{font-size:12px}
+ .tools #sourceBtn span{display:none}
+ .tools #sourceBtn svg{display:block}
+ .tools #sourceBtn{padding:0;width:34px}
+}
+@media(orientation:landscape) and (max-width:700px){
+ #designs{left:42%;gap:3px}
+ #glassLink{font-size:11px}
+ .tools #sourceBtn{width:30px}
+}
+@media(orientation:portrait){
+ #designs{gap:clamp(7px,3vw,23px)}
+ #glassLink{height:31px}
+}
+@media(orientation:portrait) and (max-width:360px){
+ #designs{gap:2.35vw}
+ #glassLink{font-size:12px}
+}
 </style>
 </head>
 <body class="boot">
@@ -392,6 +425,7 @@ body.cjm-on .greeting .dedication{display:flex}
     <button data-design="2" title="鎏金丝带"><svg><use href="#i-silk"/></svg>丝带</button>
     <button data-design="3" title="圣诞水晶球"><svg><use href="#i-ball"/></svg>水晶球</button>
     <button data-design="4" title="月下花树"><svg><use href="#i-moon"/></svg>花月</button>
+    <a id="glassLink" href="./glass.html" target="_blank" rel="noopener" title="在雾窗上画圣诞树"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h9a2.8 2.8 0 1 0-2.8-3M2 12h17a2.7 2.7 0 1 0-2.7-2.7M4 16h9a2.8 2.8 0 1 1-2.8 3"/></svg>雾窗</a>
    </div>
    <div class="tools">
      <button id="hands" aria-pressed="false" title="手势互动" aria-label="手势互动"><svg><use href="#i-hand"/></svg><span>手势互动</span></button>
@@ -1583,6 +1617,7 @@ function controls(){
   displayText()
   displayPhotos()
   if(settings.gift){
+    $('#glassLink')?.remove()
     $('#hands')?.remove()
     $('#sourceBtn')?.remove()
     $('#sourceModal')?.remove()
